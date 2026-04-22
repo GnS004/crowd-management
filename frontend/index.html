@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CrowdLens — Intelligent Crowd Density Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+/* ═══════════════════════════════════════════════
+   CrowdLens — Style Sheet
+   Aesthetic: Dark surveillance / technical terminal
+   Fonts: Space Mono (mono/display) + DM Sans (body)
+═══════════════════════════════════════════════ */
+
+/* ── Variables ──────────────────────────────── */
+:root {
+  --bg:        #080b10;
+  --bg2:       #0d1117;
+  --bg3:       #131920;
+  --panel:     #0f1520;
+  --border:    #1e2d3d;
+  --border2:   #2a3f52;
+  --text:      #c9d8e8;
+  --text2:     #6b8299;
+  --text3:     #3d5269;
+  --accent:    #00d4ff;
+  --accent2:   #0099bb;
+  --green:     #00e676;
+  --yellow:    #ffd740;
+  --orange:    #ff6d00;
+  --red:       #ff1744;
+  --mono:      'Space Mono', monospace;
+  --sans:      'DM Sans', sans-serif;
+  --radius:    10px;
+  --glow:      0 0 30px rgba(0, 212, 255, 0.08);
+}
+
+/* ── Reset ──────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ── Background ─────────────────────────────── */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-glow {
+  position: fixed;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 400px;
+  background: radial-gradient(ellipse, rgba(0,212,255,0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Header ─────────────────────────────────── */
+header {
+  position: relative;
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8, 11, 16, 0.85);
+  backdrop-filter: blur(12px);
+  padding: 0 2rem;
+}
+
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logo-icon {
+  font-size: 1.3rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.logo-text {
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
+.logo-version {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--text3);
+  border: 1px solid var(--border2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+
+/* Status pill */
+#status-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--text2);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  transition: all 0.4s;
+}
+
+#status-pill.ok  { border-color: rgba(0,230,118,0.4); color: var(--green); background: rgba(0,230,118,0.06); }
+#status-pill.err { border-color: rgba(255,23,68,0.4);  color: var(--red);   background: rgba(255,23,68,0.06); }
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  transition: background 0.4s;
+}
+#status-pill.ok  .status-dot { background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse-dot 2s infinite; }
+#status-pill.err .status-dot { background: var(--red); }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── Hero ────────────────────────────────────── */
+.hero {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 3.5rem 1rem 2rem;
+}
+
+.hero-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(0,212,255,0.25);
+  background: rgba(0,212,255,0.05);
+  padding: 0.3rem 0.9rem;
+  border-radius: 4px;
+  margin-bottom: 1.2rem;
+  animation: fadeSlideDown 0.6s ease both;
+}
+
+.hero-title {
+  font-family: var(--mono);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #e8f4ff;
+  animation: fadeSlideDown 0.6s 0.1s ease both;
+}
+
+.accent { color: var(--accent); }
+
+.hero-sub {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  color: var(--text2);
+  max-width: 520px;
+  margin-inline: auto;
+  line-height: 1.7;
+  animation: fadeSlideDown 0.6s 0.2s ease both;
+}
+
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Main ────────────────────────────────────── */
+main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1rem 3rem;
+}
+
+/* ── Panel ───────────────────────────────────── */
+.panel {
+  width: 100%;
+  max-width: 820px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: var(--glow), 0 24px 64px rgba(0,0,0,0.4);
+  animation: fadeIn 0.5s 0.3s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Drop Zone ───────────────────────────────── */
+#drop-zone {
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--radius);
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+}
+
+#drop-zone:hover { border-color: var(--accent2); background: rgba(0,212,255,0.03); }
+#drop-zone.drag-over { border-color: var(--accent); background: rgba(0,212,255,0.06); }
+
+#drop-inner {
+  text-align: center;
+  color: var(--text3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  transition: color 0.2s;
+}
+#drop-zone:hover #drop-inner { color: var(--text2); }
+
+.drop-icon { color: var(--border2); transition: color 0.2s; }
+#drop-zone:hover .drop-icon { color: var(--accent2); }
+
+.drop-title {
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  color: var(--text2);
+}
+
+.drop-sub {
+  font-size: 0.78rem;
+  color: var(--text3);
+}
+
+#preview {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+}
+
+/* ── Model Badges ────────────────────────────── */
+.model-badges {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.model-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--text2);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.7rem;
+  border-radius: 4px;
+}
+
+.badge-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+}
+.badge-dot.green { background: var(--green); box-shadow: 0 0 5px var(--green); }
+
+/* ── Action Row ──────────────────────────────── */
+.action-row {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+  justify-content: flex-end;
+}
+
+/* ── Buttons ─────────────────────────────────── */
+.btn-primary, .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.6rem 1.2rem;
+  border-radius: 7px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #33ddff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0,212,255,0.35);
+}
+.btn-primary:disabled {
+  background: var(--bg3);
+  color: var(--text3);
+  cursor: not-allowed;
+  border: 1px solid var(--border);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { background: var(--bg3); color: var(--text); border-color: var(--border2); }
+.btn-ghost.small { font-size: 0.72rem; padding: 0.45rem 0.9rem; }
+
+/* ── Results Panel ───────────────────────────── */
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.results-title {
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--text);
+}
+
+/* Images */
+.image-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.img-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg2);
+}
+
+.img-label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg3);
+}
+
+.img-wrap img {
+  width: 100%;
+  display: block;
+  max-height: 260px;
+  object-fit: contain;
+}
+
+/* Stats strip */
+.stats-strip {
+  display: flex;
+  align-items: center;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.5rem;
+  margin-bottom: 1rem;
+  gap: 0;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.stat.center { align-items: center; }
+
+.stat-val {
+  font-family: var(--mono);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #e8f4ff;
+  line-height: 1;
+}
+
+.stat-key {
+  font-size: 0.7rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 40px;
+  background: var(--border);
+  margin: 0 1.5rem;
+  flex-shrink: 0;
+}
+
+/* Density chip */
+.density-chip {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.35rem 0.9rem;
+  border-radius: 5px;
+  letter-spacing: 0.05em;
+  border: 1px solid transparent;
+}
+
+.chip-Low      { background: rgba(0,230,118,0.1);  color: var(--green);  border-color: rgba(0,230,118,0.3); }
+.chip-Medium   { background: rgba(255,215,64,0.1);  color: var(--yellow); border-color: rgba(255,215,64,0.3); }
+.chip-High     { background: rgba(255,109,0,0.1);   color: var(--orange); border-color: rgba(255,109,0,0.3); }
+.chip-Critical { background: rgba(255,23,68,0.1);   color: var(--red);    border-color: rgba(255,23,68,0.3); }
+
+/* Density bar */
+.density-bar-wrap {
+  margin-top: 0.5rem;
+}
+
+.density-bar-track {
+  height: 6px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  position: relative;
+  overflow: visible;
+}
+
+.density-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s;
+  width: 0%;
+}
+
+.density-bar-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--panel);
+  transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s;
+  left: 0%;
+}
+
+.density-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text3);
+  letter-spacing: 0.06em;
+}
+
+/* ── Loading Overlay ─────────────────────────── */
+#loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 11, 16, 0.88);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.loader-box {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.loader-ring {
+  width: 52px; height: 52px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+.loader-ring.r2 {
+  width: 38px; height: 38px;
+  border-top-color: transparent;
+  border-right-color: rgba(0,212,255,0.4);
+  animation-direction: reverse;
+  animation-duration: 0.6s;
+  margin-top: -45px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loader-text {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--text);
+  margin-top: 1.2rem;
+}
+
+.loader-sub {
+  font-size: 0.75rem;
+  color: var(--text3);
+}
+
+/* Animated dots */
+.dots::after {
+  content: '';
+  animation: dots 1.4s infinite;
+}
+@keyframes dots {
+  0%   { content: ''; }
+  33%  { content: '.'; }
+  66%  { content: '..'; }
+  100% { content: '...'; }
+}
+
+/* ── Footer ──────────────────────────────────── */
+footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text3);
+}
+
+.footer-links { display: flex; gap: 1.5rem; }
+.footer-links a { color: var(--text3); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--accent); }
+
+/* ── Info Articles ───────────────────────────── */
+.info-articles {
+  width: 100%;
+  max-width: 820px;
+  margin-top: 1.2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.info-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem 1.3rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.info-card:hover {
+  border-color: rgba(0,212,255,0.25);
+  box-shadow: 0 0 18px rgba(0,212,255,0.05);
+}
+
+.info-card-tag {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.55rem;
+}
+
+.info-card h3 {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.info-card p {
+  font-size: 0.78rem;
+  color: var(--text2);
+  line-height: 1.65;
+}
+
+/* ── Creators Section ────────────────────────── */
+.creators-section {
+  width: 100%;
+  max-width: 820px;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text3);
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.section-title {
+  font-family: var(--mono);
+  font-size: 1rem;
+  color: var(--text);
+  text-align: center;
+  margin-bottom: 1.4rem;
+}
+
+.creators-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.creator-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.creator-card:hover {
+  border-color: rgba(0,212,255,0.3);
+  box-shadow: 0 0 24px rgba(0,212,255,0.06);
+}
+
+.creator-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.05));
+  border: 1px solid rgba(0,212,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.creator-name {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #e8f4ff;
+}
+
+.creator-role {
+  font-size: 0.74rem;
+  color: var(--accent);
+  margin-top: 0.15rem;
+}
+
+.creator-uni {
+  font-size: 0.72rem;
+  color: var(--text3);
+  margin-top: 0.1rem;
+}
+
+.creator-bio {
+  font-size: 0.78rem;
+  color: var(--text2);
+  line-height: 1.65;
+}
+
+.creator-intern {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--green);
+  background: rgba(0,230,118,0.07);
+  border: 1px solid rgba(0,230,118,0.2);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  margin-top: 0.1rem;
+}
+
+.creator-links {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: auto;
+}
+
+.creator-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text2);
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  padding: 0.3rem 0.7rem;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.creator-link:hover {
+  color: var(--accent);
+  border-color: rgba(0,212,255,0.3);
+  background: rgba(0,212,255,0.06);
+}
+
+/* ── Responsive ──────────────────────────────── */
+@media (max-width: 600px) {
+  .image-grid { grid-template-columns: 1fr; }
+  .stats-strip { flex-direction: column; gap: 1rem; }
+  .stat-divider { display: none; }
+  .stat.center { align-items: flex-start; }
+  .action-row { flex-direction: column; }
+  footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  .info-articles { grid-template-columns: 1fr; }
+  .creators-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) and (min-width: 601px) {
+  .info-articles { grid-template-columns: 1fr 1fr; }
+}
+  </style>
+</head>
+<body>
+
+  <!-- Animated grid background -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">CrowdLens</span>
+        <span class="logo-version">v1.0</span>
+      </div>
+      <div id="status-pill">
+        <span class="status-dot"></span>
+        <span id="status-text">Connecting...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-tag">AI-Powered Analysis System</div>
+    <h1 class="hero-title">
+      Intelligent Crowd<br/>
+      <span class="accent">Density Management</span>
+    </h1>
+    <p class="hero-sub">Upload an image — get real-time density classification and people count powered by your YOLO models.</p>
+  </section>
+
+  <!-- Main card -->
+  <main>
+    <div class="panel" id="upload-panel">
+
+      <!-- Drop zone -->
+      <div id="drop-zone" onclick="document.getElementById('file-input').click()">
+        <div id="drop-inner">
+          <div class="drop-icon">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <rect x="4" y="4" width="32" height="32" rx="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <path d="M20 14v12M14 20l6-6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="drop-title">Drop image here</p>
+          <p class="drop-sub">or click to browse &nbsp;·&nbsp; JPG, PNG, WEBP</p>
+        </div>
+        <img id="preview" src="" alt="preview" style="display:none"/>
+      </div>
+
+      <input type="file" id="file-input" accept="image/*" style="display:none"/>
+
+      <!-- Model toggles -->
+      <div class="model-badges">
+        <div class="model-badge active">
+          <span class="badge-dot green"></span>
+          Density Estimation
+        </div>
+        <div class="model-badge active">
+          <span class="badge-dot green"></span>
+          People Counting
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="action-row">
+        <button class="btn-ghost" onclick="loadSample()">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M7 4.5v3l1.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Try Sample
+        </button>
+        <button class="btn-primary" id="analyze-btn" onclick="analyze()" disabled>
+          Run Analysis
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M8 4l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Results panel (hidden initially) -->
+    <div class="panel" id="results-panel" style="display:none">
+
+      <div class="results-header">
+        <h2 class="results-title">Analysis Complete</h2>
+        <button class="btn-ghost small" onclick="reset()">← New Image</button>
+      </div>
+
+      <!-- Images -->
+      <div class="image-grid">
+        <div class="img-wrap">
+          <div class="img-label">Input Frame</div>
+          <img id="original-img" src="" alt="original"/>
+        </div>
+        <div class="img-wrap">
+          <div class="img-label">Model Output</div>
+          <img id="annotated-img" src="" alt="annotated"/>
+        </div>
+      </div>
+
+      <!-- Stats strip -->
+      <div class="stats-strip">
+        <div class="stat">
+          <div class="stat-val" id="count-val">—</div>
+          <div class="stat-key">People Detected</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat center">
+          <div id="density-chip" class="density-chip">—</div>
+          <div class="stat-key">Density Level</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <div class="stat-val" id="score-val">—</div>
+          <div class="stat-key">Density Score</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <div class="stat-val" id="time-val">—</div>
+          <div class="stat-key">Inference (ms)</div>
+        </div>
+      </div>
+
+      <!-- Density bar -->
+      <div class="density-bar-wrap">
+        <div class="density-bar-track">
+          <div class="density-bar-fill" id="density-fill"></div>
+          <div class="density-bar-marker" id="density-marker"></div>
+        </div>
+        <div class="density-bar-labels">
+          <span>Low</span><span>Medium</span><span>High</span><span>Critical</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Info Articles -->
+    <div class="info-articles">
+      <div class="info-card">
+        <div class="info-card-tag">How It Works</div>
+        <h3>AI-Powered Detection Pipeline</h3>
+        <p>CrowdLens uses a YOLO-based dual-model pipeline — one model estimates crowd density levels, the other counts individuals — giving you both a qualitative category and a precise number in a single pass.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-tag">Density Levels</div>
+        <h3>Four-Tier Classification</h3>
+        <p>Results are grouped into <strong style="color:var(--green)">Low</strong>, <strong style="color:var(--yellow)">Medium</strong>, <strong style="color:var(--orange)">High</strong>, and <strong style="color:var(--red)">Critical</strong> tiers — enabling faster, actionable decisions for crowd-safety teams and event managers.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card-tag">Use Cases</div>
+        <h3>Real-World Applications</h3>
+        <p>From smart surveillance and public event management to metro stations and university campuses — CrowdLens can be integrated anywhere real-time footfall intelligence is needed to keep spaces safe.</p>
+      </div>
+    </div>
+
+    <!-- Creators Section -->
+    <div class="creators-section">
+      <div class="section-label">Built by</div>
+      <div class="section-title">Meet the Creators</div>
+      <div class="creators-grid">
+
+        <!-- Harshit Singh -->
+        <div class="creator-card">
+          <div class="creator-avatar">HS</div>
+          <div>
+            <div class="creator-name">Harshit Singh</div>
+            <div class="creator-role">Computer Vision Engineer</div>
+            <div class="creator-uni">BCA (DS+AI) · Shri Ramswaroop Memorial University</div>
+          </div>
+          <p class="creator-bio">Harshit is deeply enthusiastic about Computer Vision and its real-world applications in surveillance and smart systems. He has channeled that passion into building the detection backbone of CrowdLens.</p>
+          <div class="creator-intern">⚡ Ex-Intern @ Awiros</div>
+          <div class="creator-links">
+            <a class="creator-link" href="https://github.com/GnS004" target="_blank">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+            <a class="creator-link" href="https://linkedin.com/in/harshitsingh" target="_blank">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn
+            </a>
+          </div>
+        </div>
+
+        <!-- Garima Srivastava -->
+        <div class="creator-card">
+          <div class="creator-avatar" style="background: linear-gradient(135deg, rgba(0,230,118,0.15), rgba(0,230,118,0.05)); border-color: rgba(0,230,118,0.2); color: var(--green);">GS</div>
+          <div>
+            <div class="creator-name">Garima Srivastava</div>
+            <div class="creator-role" style="color: var(--green);">Data Science & Analytics</div>
+            <div class="creator-uni">BCA (DS+AI) · Shri Ramswaroop Memorial University</div>
+          </div>
+          <p class="creator-bio">Garima is passionate about Data Science and analytics, turning raw data into meaningful insights. She has shaped the density classification logic and analytical layer that powers CrowdLens's decision-making.</p>
+          <div class="creator-intern" style="color: var(--yellow); background: rgba(255,215,64,0.07); border-color: rgba(255,215,64,0.2);">⚡ Ex-Intern @ Lettrblack</div>
+          <div class="creator-links">
+            <a class="creator-link" href="https://github.com/garimasrivastava" target="_blank">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+              GitHub
+            </a>
+            <a class="creator-link" href="https://linkedin.com/in/garimasrivastava" target="_blank">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" style="display:none">
+      <div class="loader-box">
+        <div class="loader-ring"></div>
+        <div class="loader-ring r2"></div>
+        <p class="loader-text">Running inference<span class="dots"></span></p>
+        <p class="loader-sub">YOLO models processing your image</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <span>Intelligent Crowd Management System &nbsp;·&nbsp; Panel Demo 2026</span>
+    <div class="footer-links">
+      <a href="about.html">Model Info</a>
+      <a href="https://github.com/GnS004/crowd-management" target="_blank">GitHub ↗</a>
+    </div>
+  </footer>
+
+  <script>
+// ═══════════════════════════════════════════════
+//  CrowdLens — script.js
+//  All frontend logic: upload, API call, results
+// ═══════════════════════════════════════════════
+
+const API = 'http://localhost:5000';
+
+// ── When Flask is not ready yet (dev/demo mode) ──
+// Set MOCK_MODE = true to test the UI without Flask.
+// It returns fake data so you can check layout/design.
+const MOCK_MODE = true;  // ← flip to false once Flask is running
+
+let selectedFile = null;
+let sampleMode   = false;
+
+// ═══════════════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  checkBackend();
+  setupDragDrop();
+
+  document.getElementById('file-input')
+    .addEventListener('change', e => {
+      if (e.target.files[0]) setFile(e.target.files[0]);
+    });
+});
+
+// ═══════════════════════════════════════════════
+//  Health check
+// ═══════════════════════════════════════════════
+function checkBackend() {
+  const pill = document.getElementById('status-pill');
+  const text = document.getElementById('status-text');
+
+  if (MOCK_MODE) {
+    pill.classList.add('ok');
+    text.textContent = 'Mock Mode (no Flask needed)';
+    return;
+  }
+
+  fetch(`${API}/health`, { signal: AbortSignal.timeout(3000) })
+    .then(r => r.json())
+    .then(() => {
+      pill.classList.add('ok');
+      text.textContent = 'Backend Connected ✓';
+    })
+    .catch(() => {
+      pill.classList.add('err');
+      text.textContent = 'Backend Offline — run app.py';
+    });
+}
+
+// ═══════════════════════════════════════════════
+//  Drag & Drop
+// ═══════════════════════════════════════════════
+function setupDragDrop() {
+  const zone = document.getElementById('drop-zone');
+  zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) setFile(f);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  File handling
+// ═══════════════════════════════════════════════
+function setFile(file) {
+  selectedFile = file;
+  sampleMode   = false;
+
+  const reader = new FileReader();
+  reader.onload = e => showPreview(e.target.result);
+  reader.readAsDataURL(file);
+}
+
+function showPreview(src) {
+  const preview  = document.getElementById('preview');
+  const dropInner = document.getElementById('drop-inner');
+
+  preview.src = src;
+  preview.style.display = 'block';
+  if (dropInner) dropInner.style.display = 'none';
+
+  document.getElementById('analyze-btn').disabled = false;
+}
+
+function loadSample() {
+  sampleMode   = true;
+  selectedFile = null;
+  showPreview('assets/sample.jpg');
+}
+
+// ═══════════════════════════════════════════════
+//  Analyze
+// ═══════════════════════════════════════════════
+async function analyze() {
+  document.getElementById('loading-overlay').style.display = 'flex';
+
+  try {
+    let data;
+
+    if (MOCK_MODE) {
+      // ── Simulate a 1.5s inference delay ──
+      await new Promise(r => setTimeout(r, 1500));
+      data = getMockResult();
+    } else {
+      // ── Real Flask call ──
+      const formData = new FormData();
+
+      if (sampleMode) {
+        const blob = await fetch('assets/sample.jpg').then(r => r.blob());
+        formData.append('file', blob, 'sample.jpg');
+      } else {
+        formData.append('file', selectedFile);
+      }
+
+      const response = await fetch(`${API}/predict`, {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || `Server error ${response.status}`);
+      }
+
+      data = await response.json();
+    }
+
+    showResults(data);
+
+  } catch (err) {
+    alert(
+      '⚠️  Analysis failed.\n\n' +
+      (MOCK_MODE
+        ? 'Mock mode error: ' + err.message
+        : 'Make sure Flask is running:\n  python backend/app.py\n\n' + err.message)
+    );
+  } finally {
+    document.getElementById('loading-overlay').style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  Mock result (for UI testing without Flask)
+// ═══════════════════════════════════════════════
+function getMockResult() {
+  const counts  = [34, 87, 142, 203];
+  const scores  = [0.18, 0.41, 0.63, 0.88];
+  const levels  = ['Low', 'Medium', 'High', 'Critical'];
+  const idx     = Math.floor(Math.random() * 4);
+
+  return {
+    count:            counts[idx],
+    density_level:    levels[idx],
+    density_score:    scores[idx],
+    inference_time_ms: Math.floor(Math.random() * 200 + 80),
+    annotated_image:  null  // no base64 in mock — shows placeholder
+  };
+}
+
+// ═══════════════════════════════════════════════
+//  Display results
+// ═══════════════════════════════════════════════
+function showResults(data) {
+  // ── Original image ──
+  const origSrc = sampleMode
+    ? 'assets/sample.jpg'
+    : (selectedFile ? URL.createObjectURL(selectedFile) : '');
+  document.getElementById('original-img').src = origSrc;
+
+  // ── Annotated image ──
+  const annImg = document.getElementById('annotated-img');
+  if (data.annotated_image) {
+    annImg.src = `data:image/png;base64,${data.annotated_image}`;
+  } else {
+    // Mock mode: show original as placeholder
+    annImg.src = origSrc;
+    annImg.style.opacity = '0.5';
+    annImg.title = 'Mock mode — real output appears when Flask is connected';
+  }
+
+  // ── Stats ──
+  document.getElementById('count-val').textContent = data.count;
+  document.getElementById('score-val').textContent = data.density_score.toFixed(2);
+  document.getElementById('time-val').textContent  = data.inference_time_ms;
+
+  // ── Density chip ──
+  const chip = document.getElementById('density-chip');
+  chip.textContent = data.density_level;
+  chip.className   = `density-chip chip-${data.density_level}`;
+
+  // ── Density bar ──
+  const pct  = (data.density_score * 100).toFixed(1);
+  const fill   = document.getElementById('density-fill');
+  const marker = document.getElementById('density-marker');
+  const colors = { Low: '#00e676', Medium: '#ffd740', High: '#ff6d00', Critical: '#ff1744' };
+  const col = colors[data.density_level] || '#00d4ff';
+
+  fill.style.width      = pct + '%';
+  fill.style.background = `linear-gradient(90deg, #00e676 0%, #ffd740 33%, #ff6d00 66%, #ff1744 100%)`;
+  fill.style.clipPath   = `inset(0 ${100 - pct}% 0 0 round 999px)`;
+  marker.style.left     = pct + '%';
+  marker.style.background = col;
+  marker.style.boxShadow  = `0 0 8px ${col}`;
+
+  // ── Switch panels ──
+  document.getElementById('upload-panel').style.display  = 'none';
+  document.getElementById('results-panel').style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════
+//  Reset
+// ═══════════════════════════════════════════════
+function reset() {
+  selectedFile = null;
+  sampleMode   = false;
+
+  // Restore drop zone
+  const preview   = document.getElementById('preview');
+  const dropInner = document.getElementById('drop-inner');
+  preview.src          = '';
+  preview.style.display = 'none';
+  if (dropInner) dropInner.style.display = 'flex';
+
+  // Reset annotated img opacity
+  document.getElementById('annotated-img').style.opacity = '1';
+
+  // Reset density bar
+  document.getElementById('density-fill').style.width = '0%';
+  document.getElementById('density-marker').style.left = '0%';
+
+  document.getElementById('analyze-btn').disabled = true;
+  document.getElementById('file-input').value     = '';
+
+  document.getElementById('results-panel').style.display = 'none';
+  document.getElementById('upload-panel').style.display  = 'block';
+}
+  </script>
+</body>
+</html>
